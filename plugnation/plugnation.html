@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlugNation Studios | Ecosystem v4.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-void:#040404;--bg-el:#0a0a0a;--text:#fff;--text-dim:#b8bcd0;
+      --muted:#5a5f78;--accent:#FF8C00;--accent-rgb:255,140,0;
+      --secondary:#00ffcc;--secondary-rgb:0,255,204;
+      --border:rgba(255,255,255,0.07);--border-h:rgba(255,255,255,0.16);
+      --surface:rgba(255,255,255,0.025);--radius:3px;
+      --t:0.4s cubic-bezier(0.25,0.8,0.25,1);
+      --danger:#ff3b3b;--success:#00ffcc;--warn:#ffaa00;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    ::selection{background:var(--accent);color:#000}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-track{background:#000}
+    ::-webkit-scrollbar-thumb{background:var(--secondary);border-radius:3px}
+    body{font-family:'Rajdhani',sans-serif;background:var(--bg-void);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased;cursor:none}
+
+    /* CURSOR */
+    .cur-dot{width:6px;height:6px;background:var(--secondary);border-radius:50%;position:fixed;pointer-events:none;z-index:99999;transition:transform .08s;mix-blend-mode:difference}
+    .cur-ring{width:38px;height:38px;border:1.5px solid rgba(0,255,204,.45);border-radius:50%;position:fixed;pointer-events:none;z-index:99998;transition:width .3s,height .3s,border-color .3s}
+    .cur-ring.hov{width:58px;height:58px;border-color:var(--accent);background:rgba(255,140,0,.05)}
+    @media(max-width:900px){.cur-dot,.cur-ring{display:none}body{cursor:auto}}
+
+    /* SCROLL PROGRESS */
+    .scroll-prog{position:fixed;top:0;left:0;height:2px;z-index:10001;background:linear-gradient(90deg,var(--secondary),var(--accent));width:0%;transition:width .05s linear}
+
+    /* NOISE */
+    .noise{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.02;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:128px}
+
+    /* TOASTS */
+    .toast-box{position:fixed;top:80px;right:20px;z-index:99997;display:flex;flex-direction:column;gap:10px}
+    .toast{padding:14px 20px;font-family:'Rajdhani';font-weight:600;font-size:.88rem;border-radius:var(--radius);color:#fff;min-width:280px;display:flex;align-items:center;gap:10px;animation:tIn .4s ease forwards;box-shadow:0 8px 30px rgba(0,0,0,.5);border-left:3px solid;backdrop-filter:blur(12px)}
+    .toast.success{background:rgba(0,40,20,.92);border-color:var(--success)}
+    .toast.error{background:rgba(40,0,0,.92);border-color:var(--danger)}
+    .toast.info{background:rgba(0,20,40,.92);border-color:var(--accent)}
+    .toast.warn{background:rgba(40,30,0,.92);border-color:var(--warn)}
+    .toast.out{animation:tOut .3s ease forwards}
+    .toast i{font-size:1rem}
+    @keyframes tIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes tOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(60px)}}
+
+    /* SECURITY MODAL */
+    #secModal{position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.98);display:none;justify-content:center;align-items:center;backdrop-filter:blur(14px)}
+    #secModal.on{display:flex}
+    #secModal::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1),rgba(0,0,0,.1) 1px,transparent 1px,transparent 3px);pointer-events:none}
+    #secModal::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.7) 100%);pointer-events:none}
+    .m-box{background:rgba(6,6,6,.96);border:1px solid var(--secondary);padding:50px 45px;max-width:440px;width:92%;text-align:center;position:relative;box-shadow:0 0 100px rgba(0,255,204,.08),inset 0 0 60px rgba(0,255,204,.015);clip-path:polygon(0 0,100% 0,100% 88%,94% 100%,0 100%);transition:border-color .5s,box-shadow .5s}
+    .m-box.locked{border-color:var(--danger);box-shadow:0 0 100px rgba(255,59,59,.1)}
+    .m-box::before{content:'';position:absolute;top:-1px;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--secondary),transparent);transition:background .5s}
+    .m-box.locked::before{background:linear-gradient(90deg,transparent,var(--danger),transparent)}
+    .m-icon{font-size:2.2rem;color:var(--secondary);margin-bottom:18px;transition:color .5s}
+    .m-box.locked .m-icon{color:var(--danger)}
+    .m-title{font-family:'Share Tech Mono';color:var(--secondary);margin-bottom:6px;font-size:1.05rem;letter-spacing:5px;text-shadow:0 0 15px rgba(0,255,204,.3);transition:color .5s,text-shadow .5s}
+    .m-box.locked .m-title{color:var(--danger);text-shadow:0 0 15px rgba(255,59,59,.3)}
+    .m-desc{color:var(--muted);margin-bottom:25px;font-size:.82rem;letter-spacing:1px}
+    .m-input{width:100%;background:rgba(0,0,0,.9);border:1px solid var(--border);padding:15px;color:var(--secondary);font-family:'Share Tech Mono';font-size:1.1rem;text-align:center;letter-spacing:6px;outline:none;margin-bottom:12px;box-shadow:inset 0 0 20px rgba(0,0,0,.5);transition:all .3s;border-radius:var(--radius)}
+    .m-input:focus{border-color:var(--secondary);box-shadow:0 0 25px rgba(0,255,204,.12),inset 0 0 20px rgba(0,0,0,.5)}
+    .m-input.shake{animation:iShake .5s ease}
+    @keyframes iShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+    .m-attempts{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+    .m-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);transition:all .3s}
+    .m-dot.used{background:var(--danger);box-shadow:0 0 8px rgba(255,59,59,.4)}
+    .m-err{color:var(--danger);font-family:'Share Tech Mono';font-size:.72rem;margin-top:12px;opacity:0;transition:opacity .3s;letter-spacing:2px}
+    .m-err.show{opacity:1}
+    .m-lockout{color:var(--danger);font-family:'Share Tech Mono';font-size:1.5rem;margin:15px 0;display:none;letter-spacing:3px}
+    .m-lockout.show{display:block;animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    .m-hint{color:#2a2a2a;font-size:.6rem;margin-top:18px;font-family:'Share Tech Mono';letter-spacing:1px}
+    .m-close{position:absolute;top:14px;right:18px;background:none;border:none;color:#333;font-size:1.4rem;cursor:none;transition:color .2s}
+    .m-close:hover{color:var(--accent)}
+
+    /* SESSION BAR */
+    .session-bar{position:fixed;bottom:0;left:0;right:0;height:3px;z-index:10002;background:#111;display:none}
+    .session-bar.on{display:block}
+    .session-bar-fill{height:100%;background:var(--secondary);transition:width 1s linear;width:100%}
+
+    /* NAV */
+    .nav{position:fixed;top:0;left:0;width:100%;z-index:100;padding:0 50px;height:68px;background:rgba(4,4,4,.65);backdrop-filter:blur(25px) saturate(1.3);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:all .4s}
+    .nav.scrolled{background:rgba(0,0,0,.94);border-bottom-color:var(--border-h)}
+    .logo{display:flex;flex-direction:column;text-decoration:none;cursor:none}
+    .logo-t{font-family:'Orbitron';font-size:1.1rem;color:#fff;letter-spacing:3px;font-weight:800;transition:all .3s}
+    .logo-t span{color:var(--accent)}
+    .logo-s{font-size:.58rem;color:var(--muted);letter-spacing:2px;margin-top:2px;text-transform:uppercase;font-weight:500}
+    .nav-links{display:flex;gap:4px;align-items:center}
+    .nav-a{font-family:'Rajdhani';font-weight:600;font-size:.82rem;color:var(--muted);text-decoration:none;transition:all .3s;text-transform:uppercase;letter-spacing:1.5px;padding:8px 16px;border-radius:var(--radius)}
+    .nav-a:hover{color:#fff;background:var(--surface)}
+    .nav-a.act{color:var(--accent);background:rgba(255,140,0,.05)}
+    .nav-acts{display:flex;gap:10px;align-items:center}
+    .admin-btn{background:transparent;border:1px solid rgba(255,255,255,.1);color:#555;padding:8px 15px;font-family:'Share Tech Mono';font-size:.68rem;cursor:none;transition:all .3s;border-radius:var(--radius);letter-spacing:1px;display:flex;align-items:center;gap:6px;text-transform:uppercase}
+    .admin-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(255,140,0,.03)}
+    .admin-btn.in{border-color:rgba(0,255,204,.3);color:var(--secondary);background:rgba(0,255,204,.03)}
+    .wa-btn{background:#25D366;color:#fff;padding:8px 20px;font-family:'Rajdhani';font-weight:700;font-size:.82rem;text-decoration:none;border-radius:var(--radius);transition:all .3s;box-shadow:0 0 20px rgba(37,211,102,.12);display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:1px}
+    .wa-btn:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(37,211,102,.3)}
+    .nav-tog{display:none;flex-direction:column;gap:5px;cursor:none;z-index:102;padding:5px}
+    .nav-tog span{width:22px;height:2px;background:#fff;transition:all .3s;border-radius:1px}
+    .nav-tog.act span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+    .nav-tog.act span:nth-child(2){opacity:0}
+    .nav-tog.act span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+    @media(max-width:900px){
+      .nav{padding:0 20px}
+      .nav-links{position:fixed;top:0;left:0;width:100%;height:100vh;background:rgba(0,0,0,.97);backdrop-filter:blur(20px);flex-direction:column;justify-content:center;gap:5px;transform:translateX(-100%);transition:transform .5s cubic-bezier(.25,.8,.25,1);pointer-events:none}
+      .nav-links.act{transform:translateX(0);pointer-events:all}
+      .nav-a{font-size:1.3rem;padding:14px 30px;width:100%;text-align:center}
+      .nav-tog{display:flex}
+      .wa-btn{display:none}
+    }
+
+    /* CANVAS */
+    #cBg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+    /* FLOATING SHAPES */
+    .shapes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+    .sh{position:absolute;border:1px solid;opacity:.06;animation:floatSh 25s ease-in-out infinite}
+    .sh-1{width:55px;height:55px;border-color:var(--accent);top:12%;left:8%;animation-delay:0s;transform:rotate(45deg)}
+    .sh-2{width:35px;height:35px;border-color:var(--secondary);top:22%;right:12%;animation-delay:-6s;border-radius:50%}
+    .sh-3{width:70px;height:70px;border-color:var(--accent);bottom:18%;left:18%;animation-delay:-12s;transform:rotate(20deg)}
+    .sh-4{width:25px;height:25px;border-color:var(--secondary);bottom:28%;right:8%;animation-delay:-18s;border-radius:50%}
+    .sh-5{width:45px;height:45px;border-color:rgba(255,255,255,.12);top:55%;left:55%;animation-delay:-9s}
+    @keyframes floatSh{0%,100%{transform:translateY(0) rotate(0deg);opacity:.05}25%{transform:translateY(-35px) rotate(90deg);opacity:.1}50%{transform:translateY(-18px) rotate(180deg);opacity:.05}75%{transform:translateY(-45px) rotate(270deg);opacity:.09}}
+
+    .container{max-width:1200px;margin:0 auto;padding:0 24px;position:relative;z-index:10}
+    section{padding:120px 0;position:relative}
+
+    /* HERO */
+    .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative}
+    .hero-c{max-width:860px}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border:1px solid var(--border);border-radius:20px;margin-bottom:28px;font-family:'Share Tech Mono';font-size:.68rem;color:var(--secondary);letter-spacing:2px;background:rgba(0,255,204,.02);opacity:0;transform:translateY(20px);animation:hUp .8s .2s ease forwards}
+    .pdot{width:6px;height:6px;background:var(--secondary);border-radius:50%;animation:pdot 2s infinite;box-shadow:0 0 8px var(--secondary)}
+    @keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+    .g-title{font-family:'Orbitron';font-size:clamp(1.9rem,6vw,4rem);margin-bottom:8px;position:relative;display:inline-block;line-height:1.15;font-weight:900;letter-spacing:2px;opacity:0;transform:translateY(30px);animation:hUp .8s .4s ease forwards}
+    .g-title .aw{color:var(--accent)}
+    .g-title::before,.g-title::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+    .g-title::before{left:2px;text-shadow:-2px 0 var(--secondary);animation:gl1 4s infinite linear alternate-reverse}
+    .g-title::after{left:-2px;text-shadow:2px 0 var(--accent);animation:gl2 3s infinite linear alternate-reverse}
+    .typeline{font-family:'Share Tech Mono';font-size:clamp(.82rem,1.8vw,1rem);color:var(--secondary);margin-bottom:22px;min-height:1.5em;letter-spacing:1px;opacity:0;animation:hUp .8s .6s ease forwards}
+    .typeline .cb{animation:blnk 1s step-end infinite}
+    @keyframes blnk{0%,100%{opacity:1}50%{opacity:0}}
+    .hero-d{font-size:1.12rem;color:var(--text-dim);margin-bottom:42px;line-height:1.7;font-weight:400;opacity:0;animation:hUp .8s .8s ease forwards}
+    .btn-g{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;opacity:0;animation:hUp .8s 1s ease forwards}
+    .mini-cap{margin-top:50px;padding-top:35px;border-top:1px solid var(--border);opacity:0;animation:hUp .8s 1.2s ease forwards}
+    .mini-cap p{color:var(--muted);font-size:.88rem;margin-bottom:16px}
+    .cap-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    @keyframes hUp{to{opacity:1;transform:translateY(0)}}
+
+    /* BUTTONS */
+    .btn{padding:13px 30px;font-family:'Rajdhani';font-size:.88rem;font-weight:700;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:9px;cursor:none;transition:all var(--t);border:none;border-radius:var(--radius);position:relative;overflow:hidden;letter-spacing:1px}
+    .btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transition:left .6s}
+    .btn:hover::before{left:100%}
+    .btn-p{background:var(--accent);color:#000;box-shadow:0 0 25px rgba(255,140,0,.2)}
+    .btn-p:hover{background:#ffa033;transform:translateY(-3px);box-shadow:0 8px 35px rgba(255,140,0,.35)}
+    .btn-g2{background:transparent;border:1px solid var(--border-h);color:var(--text-dim)}
+    .btn-g2:hover{border-color:var(--accent);color:var(--accent);background:rgba(255,140,0,.03);transform:translateY(-2px)}
+    .btn-wa{background:#25D366;color:#fff}
+    .btn-wa:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(37,211,102,.3)}
+    .btn-sm{padding:10px 18px;font-size:.78rem}
+    .btn-d{background:rgba(255,59,59,.1);border:1px solid rgba(255,59,59,.2);color:var(--danger)}
+    .btn-d:hover{background:var(--danger);color:#fff;transform:translateY(-2px)}
+    .btn-s{background:rgba(0,255,204,.08);border:1px solid rgba(0,255,204,.2);color:var(--secondary)}
+    .btn-s:hover{background:var(--secondary);color:#000;transform:translateY(-2px)}
+
+    /* INPUTS */
+    .inp{background:rgba(255,255,255,.035);border:1px solid var(--border);padding:12px 18px;color:#fff;font-family:'Rajdhani';font-size:1rem;outline:none;transition:all .3s;min-width:250px;font-weight:500;border-radius:var(--radius)}
+    .inp::placeholder{color:var(--muted)}
+    .inp:focus{border-color:var(--secondary);box-shadow:0 0 20px rgba(0,255,204,.1);background:rgba(0,0,0,.35)}
+    .inp.err{border-color:var(--danger);box-shadow:0 0 15px rgba(255,59,59,.1)}
+    .err-msg{color:var(--danger);font-size:.75rem;margin-top:4px;display:none;font-weight:600}
+    .err-msg.show{display:block}
+
+    /* SECTION HEADER */
+    .sh-dr{text-align:center;margin-bottom:65px}
+    .sh-label{font-family:'Share Tech Mono';font-size:.68rem;color:var(--secondary);letter-spacing:4px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:12px}
+    .sh-label::before,.sh-label::after{content:'';width:30px;height:1px;background:rgba(0,255,204,.25)}
+    .sh-title{font-family:'Orbitron';font-size:clamp(1.5rem,3.8vw,2.2rem);margin-bottom:14px;color:#fff;font-weight:800;letter-spacing:1px}
+    .sh-sub{color:var(--muted);font-size:1rem;max-width:520px;margin:0 auto;line-height:1.6}
+
+    /* INDUSTRY CARDS */
+    .ind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+    .tilt-w{perspective:800px}
+    .ind-card{background:var(--surface);border:1px solid var(--border);padding:38px 32px;cursor:none;transition:border-color .4s,box-shadow .4s;position:relative;overflow:hidden;backdrop-filter:blur(8px);transform-style:preserve-3d;will-change:transform;border-radius:var(--radius)}
+    .ind-card .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(255,255,255,.05) 0%,transparent 60%);opacity:0;transition:opacity .4s}
+    .ind-card:hover .shine{opacity:1}
+    .ind-card:hover{border-color:rgba(255,140,0,.25);box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 25px rgba(255,140,0,.05)}
+    .ind-hover{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:rgba(0,0,0,.95);border:1px solid var(--secondary);color:var(--secondary);padding:8px 16px;font-family:'Share Tech Mono';font-size:.68rem;opacity:0;transition:all .3s;pointer-events:none;z-index:3;letter-spacing:2px;box-shadow:0 0 20px rgba(0,255,204,.12)}
+    .ind-card:hover .ind-hover{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    .ind-card:hover .cc{opacity:.25;filter:blur(2px)}
+    .cc{transition:all .4s;position:relative;z-index:2}
+    .cc-icon{width:50px;height:50px;border-radius:var(--radius);background:rgba(0,255,204,.05);border:1px solid rgba(0,255,204,.12);display:flex;align-items:center;justify-content:center;margin-bottom:22px;font-size:1.15rem;color:var(--secondary);transition:all .3s}
+    .ind-card:hover .cc-icon{background:rgba(0,255,204,.08);border-color:var(--secondary)}
+    .cc-t{font-family:'Orbitron';font-size:.92rem;margin-bottom:9px;color:#fff;font-weight:700;letter-spacing:1px}
+    .cc-d{color:var(--muted);font-size:.92rem;line-height:1.5;font-weight:400}
+    .cc-ar{position:absolute;bottom:18px;right:18px;color:#222;transition:all .3s;font-size:.8rem}
+    .ind-card:hover .cc-ar{color:var(--accent);transform:translate(3px,-3px)}
+
+    /* SOLUTION */
+    .sol-sec{display:none;opacity:0;transition:opacity .6s;background:linear-gradient(180deg,var(--bg-void),#030303);border-top:1px solid rgba(255,140,0,.12)}
+    .sol-sec.on{display:block;opacity:1}
+    .sol-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+    @media(max-width:768px){.sol-grid{grid-template-columns:1fr}}
+    .sol-box{background:rgba(6,6,6,.55);padding:38px;border:1px solid var(--border);border-radius:var(--radius);backdrop-filter:blur(8px)}
+    .sol-bt{font-family:'Share Tech Mono';font-size:.78rem;margin-bottom:24px;color:var(--secondary);border-bottom:1px solid rgba(0,255,204,.1);padding-bottom:11px;letter-spacing:2px;text-transform:uppercase;display:inline-block}
+    .sol-list{list-style:none}
+    .sol-list li{margin-bottom:16px;display:flex;align-items:flex-start;gap:11px;color:var(--text-dim);font-size:.98rem;line-height:1.5}
+    .sol-list li .ci{color:var(--accent);margin-top:3px;font-size:.7rem;flex-shrink:0}
+    .pr-card{background:rgba(0,0,0,.45);border:1px solid var(--border);padding:20px;margin-bottom:10px;transition:all .3s;position:relative;overflow:hidden;border-radius:var(--radius)}
+    .pr-card:hover{border-color:var(--accent);transform:translateX(4px)}
+    .pr-card.rec{border-color:rgba(255,140,0,.3);background:rgba(255,140,0,.03)}
+    .pr-card.rec::after{content:'RECOMMENDED';position:absolute;top:0;right:0;background:var(--accent);color:#000;font-family:'Share Tech Mono';font-size:.52rem;padding:3px 10px;letter-spacing:1px;font-weight:700}
+    .pr-tier{font-family:'Share Tech Mono';color:#444;font-size:.68rem;margin-bottom:5px;letter-spacing:2px}
+    .pr-amt{font-size:1.7rem;font-weight:700;color:#fff;margin-bottom:3px;font-family:'Orbitron'}
+    .pr-desc{font-size:.82rem;color:var(--muted)}
+
+    /* TRUST */
+    .tr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+    @media(max-width:768px){.tr-grid{grid-template-columns:repeat(2,1fr)}}
+    .tr-item{text-align:center;padding:32px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);transition:all .4s}
+    .tr-item:hover{border-color:rgba(255,140,0,.18);transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .tr-ic{width:46px;height:46px;margin:0 auto 16px;background:rgba(255,140,0,.05);border:1px solid rgba(255,140,0,.12);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--accent);transition:all .3s}
+    .tr-item:hover .tr-ic{background:rgba(255,140,0,.08);border-color:var(--accent)}
+    .tr-t{font-family:'Orbitron';font-size:.7rem;color:#fff;letter-spacing:1px;font-weight:600}
+
+    /* CTA BOX */
+    .cta-box{background:linear-gradient(135deg,rgba(255,140,0,.025),rgba(0,255,204,.015));border:1px solid var(--border);padding:55px 28px;text-align:center;margin:0 auto;max-width:580px;border-radius:var(--radius);position:relative;overflow:hidden}
+    .cta-box::before{content:'';position:absolute;top:-1px;left:18%;right:18%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+
+    /* FOOTER */
+    footer{background:#000;padding:45px 0;border-top:1px solid var(--border);margin-top:80px}
+    .ft-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+    .ft-logo{font-family:'Orbitron';font-size:.95rem;color:#fff;letter-spacing:2px;font-weight:800}
+    .ft-tag{color:var(--accent);font-size:.78rem;font-style:italic;margin-top:3px}
+    .ft-links{display:flex;gap:22px}
+    .ft-links a{color:var(--muted);text-decoration:none;font-size:.82rem;transition:color .2s}
+    .ft-links a:hover{color:var(--secondary)}
+    .ft-copy{color:#222;font-size:.72rem;font-family:'Share Tech Mono';letter-spacing:1px}
+    @media(max-width:600px){.ft-inner{flex-direction:column;text-align:center}}
+
+    /* REVEAL */
+    .rv{opacity:0;transform:translateY(40px);transition:all .9s cubic-bezier(.2,.8,.2,1)}
+    .rv.vis{opacity:1;transform:translateY(0)}
+    .rv-d1{transition-delay:.1s}.rv-d2{transition-delay:.2s}.rv-d3{transition-delay:.3s}.rv-d4{transition-delay:.4s}.rv-d5{transition-delay:.5s}
+
+    /* ===================== OPS CENTER ===================== */
+    body.ops .nav{background:rgba(0,0,0,.96);border-bottom:1px solid rgba(0,255,204,.1)}
+    body.ops .logo-t{color:var(--secondary)}body.ops .logo-t span{color:var(--accent)}
+    body.ops .logo-s{color:rgba(0,255,204,.4)}
+    body.ops .admin-btn{border-color:rgba(0,255,204,.25);color:var(--secondary);background:rgba(0,255,204,.03)}
+    #opsC{display:none}body.ops #siteW{display:none}body.ops #opsC{display:flex;flex-direction:column;height:100vh}
+    #opsC{background:#000;font-family:'Share Tech Mono',monospace;position:relative}
+    #opsC::after{content:'';display:block;position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08),rgba(0,0,0,.08) 1px,transparent 1px,transparent 3px);pointer-events:none;z-index:9999}
+    .ops-hd{display:flex;gap:0;padding:0 35px;height:52px;border-bottom:1px solid rgba(0,255,204,.08);background:#020202;align-items:center;flex-shrink:0}
+    .ops-hd-r{margin-left:auto;display:flex;align-items:center;gap:12px}
+    .ops-live{display:flex;align-items:center;gap:6px;font-size:.65rem;color:#333;letter-spacing:1px}
+    .ops-live .ld{width:6px;height:6px;background:var(--secondary);border-radius:50%;box-shadow:0 0 8px var(--secondary);animation:pdot 2s infinite}
+    .ops-timer{font-size:.65rem;color:#222;letter-spacing:1px}
+    .ops-tab{background:transparent;border:none;color:#333;font-family:'Share Tech Mono';font-size:.78rem;cursor:none;padding:0 16px;height:100%;transition:all .2s;border-bottom:2px solid transparent;letter-spacing:1px;text-transform:uppercase}
+    .ops-tab.act{color:var(--secondary);border-bottom-color:var(--secondary);text-shadow:0 0 8px rgba(0,255,204,.2)}
+    .ops-tab:hover{color:#888}
+    .ops-v{display:none;padding:28px;flex:1;overflow-y:auto;animation:opsIn .3s ease;color:#999}
+    .ops-v.act{display:block}
+    @keyframes opsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Ops Stats */
+    .stats-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:30px}
+    .st-card{background:rgba(0,255,204,.015);border:1px solid rgba(0,255,204,.08);padding:20px;border-left:3px solid var(--secondary);position:relative;border-radius:var(--radius);transition:all .3s}
+    .st-card:hover{border-color:rgba(0,255,204,.2);background:rgba(0,255,204,.03)}
+    .st-card::before{content:attr(data-label);position:absolute;top:5px;right:10px;font-size:.5rem;color:#1a1a1a;letter-spacing:1px}
+    .st-card h3{font-size:1.8rem;color:#fff;margin-bottom:3px;font-family:'Orbitron';font-weight:800}
+    .st-card p{color:#333;font-size:.68rem;text-transform:uppercase;letter-spacing:2px}
+
+    /* Ops Toolbar */
+    .ops-toolbar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+    .ops-search{background:#050505;border:1px solid #111;padding:9px 14px;color:#ccc;font-family:'Share Tech Mono';font-size:.8rem;outline:none;flex:1;min-width:200px;border-radius:var(--radius);transition:border-color .3s}
+    .ops-search:focus{border-color:rgba(0,255,204,.2)}
+    .ops-search::placeholder{color:#333}
+    .ops-filter{background:#050505;border:1px solid #111;padding:9px 14px;color:#666;font-family:'Share Tech Mono';font-size:.75rem;outline:none;border-radius:var(--radius);cursor:none;transition:border-color .3s}
+    .ops-filter:focus{border-color:rgba(0,255,204,.2)}
+    .ops-fbtn{background:transparent;border:1px solid #151515;color:#444;padding:9px 14px;font-family:'Share Tech Mono';font-size:.72rem;cursor:none;transition:all .2s;border-radius:var(--radius);letter-spacing:1px;display:flex;align-items:center;gap:6px}
+    .ops-fbtn:hover{border-color:var(--secondary);color:var(--secondary)}
+    .ops-fbtn.primary{border-color:rgba(0,255,204,.2);color:var(--secondary);background:rgba(0,255,204,.03)}
+
+    /* Ops Table */
+    .dt{width:100%;border-collapse:collapse}
+    .dt th,.dt td{text-align:left;padding:13px 14px;border-bottom:1px solid #080808;font-size:.82rem}
+    .dt th{color:rgba(0,255,204,.5);font-size:.65rem;text-transform:uppercase;letter-spacing:2px}
+    .dt tbody tr{transition:background .2s}
+    .dt tbody tr:hover{background:rgba(0,255,204,.015)}
+    .dt tbody tr.fade-in{animation:rowIn .4s ease}
+    @keyframes rowIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+    .dt tbody tr.fade-out{animation:rowOut .3s ease forwards}
+    @keyframes rowOut{to{opacity:0;transform:translateX(20px);height:0;padding:0;overflow:hidden}}
+    .sb{padding:3px 9px;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-radius:2px}
+    .sb-lead{border:1px solid #222;color:#555}
+    .sb-paid{background:rgba(0,255,204,.06);border:1px solid rgba(0,255,204,.25);color:var(--secondary)}
+    .sb-prog{background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.25);color:var(--warn)}
+    .sb-done{background:rgba(255,140,0,.06);border:1px solid rgba(255,140,0,.25);color:var(--accent)}
+    .pb-trk{width:70px;height:3px;background:#0a0a0a;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+    .pb-fill{height:100%;border-radius:2px;transition:width .6s ease}
+    .pb-fill.h{background:var(--secondary)}.pb-fill.m{background:var(--warn)}.pb-fill.l{background:#333}
+    .pb-pct{font-size:.65rem;color:#333}
+    .ob{background:none;border:1px solid #151515;color:#444;padding:4px 12px;font-family:'Share Tech Mono';font-size:.65rem;cursor:none;transition:all .2s;border-radius:2px;letter-spacing:1px}
+    .ob:hover{border-color:var(--secondary);color:var(--secondary)}
+    .ob.dng:hover{border-color:var(--danger);color:var(--danger)}
+
+    /* Onboarding */
+    .ob-wrap{max-width:520px;margin:0 auto;background:rgba(0,0,0,.35);padding:36px;border:1px solid #080808;border-radius:var(--radius)}
+    .ob-hd h2{font-family:'Share Tech Mono';color:var(--secondary);margin-bottom:5px;font-size:1.2rem;letter-spacing:2px}
+    .ob-hd p{color:#222;margin-bottom:25px;font-size:.78rem}
+    .ob-steps{display:flex;gap:0;margin-bottom:28px}
+    .ob-step{flex:1;text-align:center;padding:10px 0;font-size:.65rem;color:#222;border-bottom:2px solid #111;letter-spacing:1px;transition:all .3s}
+    .ob-step.act{color:var(--secondary);border-bottom-color:var(--secondary)}
+    .ob-step.done{color:#444;border-bottom-color:#333}
+    .ob-step i{display:block;font-size:.9rem;margin-bottom:5px}
+    .ob-panel{display:none}.ob-panel.act{display:block;animation:opsIn .3s ease}
+    .fg{margin-bottom:18px}
+    .fg label{color:#333;font-size:.65rem;text-transform:uppercase;letter-spacing:2px;display:block;margin-bottom:7px}
+    .fi{width:100%;background:#040404;border:1px solid #111;color:#ccc;font-family:'Share Tech Mono';font-size:.85rem;padding:11px 14px;outline:none;transition:all .3s;border-radius:var(--radius)}
+    .fi:focus{border-color:rgba(0,255,204,.15);box-shadow:0 0 12px rgba(0,255,204,.05)}
+    .fi::placeholder{color:#222}
+    .ob-btns{display:flex;gap:10px;margin-top:25px}
+    .ob-sub{background:var(--secondary);color:#000;border:none;font-family:'Share Tech Mono';font-size:.85rem;padding:12px 28px;cursor:none;transition:all .3s;border-radius:var(--radius);letter-spacing:2px;text-transform:uppercase;flex:1}
+    .ob-sub:hover{background:#fff}
+    .ob-sub:disabled{opacity:.3;cursor:not-allowed}
+    .ob-nxt{background:transparent;border:1px solid #151515;color:#555;font-family:'Share Tech Mono';font-size:.85rem;padding:12px 28px;cursor:none;transition:all .3s;border-radius:var(--radius);letter-spacing:2px;text-transform:uppercase;flex:1}
+    .ob-nxt:hover{border-color:#333;color:#999}
+    .ob-nxt:disabled{opacity:.3;cursor:not-allowed}
+
+    /* System Template */
+    .cli-wrap{background:#f5f5f5;color:#333;height:100%;display:flex}
+    .cli-sb{width:210px;background:#fff;border-right:1px solid #e0e0e0;padding:20px 14px;flex-shrink:0}
+    .cli-logo{color:#222;font-family:'Orbitron';font-size:.85rem;margin-bottom:30px;font-weight:700;letter-spacing:1px}
+    .cli-nav-item{padding:9px 12px;margin-bottom:3px;font-size:.82rem;color:#888;border-radius:6px;transition:all .2s;cursor:default;display:flex;align-items:center;gap:9px}
+    .cli-nav-item.act{color:#fff;background:#1a1a1a}
+    .cli-nav-item:not(.act):hover{background:#f0f0f0;color:#333}
+    .cli-nav-item i{width:16px;text-align:center;font-size:.75rem}
+    .cli-main{flex:1;padding:24px;background:#f9f9f9;overflow-y:auto}
+    .cli-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+    .cli-pt{color:#222;font-family:'Orbitron';font-size:1rem;font-weight:700}
+    .cli-cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+    .cli-sc{background:#fff;padding:20px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+    .cli-sc h4{color:#999;font-size:.7rem;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px;font-weight:500}
+    .cli-sc .num{color:#222;font-size:1.6rem;font-weight:700}
+    .cli-tc{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+    .cli-tb{width:100%;border-collapse:collapse}
+    .cli-tb th,.cli-tb td{text-align:left;padding:11px 16px;border-bottom:1px solid #f0f0f0;font-size:.82rem}
+    .cli-tb th{color:#999;font-size:.65rem;text-transform:uppercase;letter-spacing:1px;font-weight:500}
+    .cli-tb tbody tr:hover{background:#fafafa}
+    @media(max-width:768px){.cli-wrap{flex-direction:column}.cli-sb{width:100%;display:flex;gap:0;padding:10px;overflow-x:auto;border-right:none;border-bottom:1px solid #e0e0e0}.cli-logo{display:none}.cli-nav-item{white-space:nowrap;margin-bottom:0}}
+
+    /* Confirm Modal */
+    .confirm-overlay{position:fixed;inset:0;z-index:20001;background:rgba(0,0,0,.8);display:none;justify-content:center;align-items:center;backdrop-filter:blur(5px)}
+    .confirm-overlay.on{display:flex}
+    .confirm-box{background:rgba(10,10,10,.98);border:1px solid var(--danger);padding:35px;max-width:380px;width:90%;text-align:center;clip-path:polygon(0 0,100% 0,100% 90%,95% 100%,0 100%)}
+    .confirm-box h3{font-family:'Share Tech Mono';color:var(--danger);font-size:1rem;letter-spacing:2px;margin-bottom:10px}
+    .confirm-box p{color:var(--muted);font-size:.85rem;margin-bottom:25px}
+    .confirm-btns{display:flex;gap:10px;justify-content:center}
+
+    /* Empty state */
+    .empty-state{text-align:center;padding:60px 20px;color:#222}
+    .empty-state i{font-size:2.5rem;margin-bottom:15px;color:#111}
+    .empty-state p{font-size:.85rem;letter-spacing:1px}
+
+    @keyframes gl1{0%{clip-path:inset(40% 0 61% 0)}20%{clip-path:inset(92% 0 1% 0)}40%{clip-path:inset(43% 0 1% 0)}60%{clip-path:inset(25% 0 58% 0)}80%{clip-path:inset(54% 0 7% 0)}100%{clip-path:inset(58% 0 43% 0)}}
+    @keyframes gl2{0%{clip-path:inset(65% 0 29% 0)}20%{clip-path:inset(10% 0 65% 0)}40%{clip-path:inset(20% 0 70% 0)}60%{clip-path:inset(80% 0 2% 0)}80%{clip-path:inset(15% 0 60% 0)}100%{clip-path:inset(45% 0 40% 0)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}.g-title::before,.g-title::after{display:none}}
+  </style>
+</head>
+<body>
+  <div class="cur-dot" id="cDot"></div>
+  <div class="cur-ring" id="cRing"></div>
+  <div class="scroll-prog" id="sProg"></div>
+  <div class="noise"></div>
+  <div class="toast-box" id="tBox"></div>
+  <div class="session-bar" id="sessBar"><div class="session-bar-fill" id="sessFill"></div></div>
+
+  <!-- SECURITY MODAL -->
+  <div id="secModal" role="dialog" aria-modal="true" aria-label="Admin authentication">
+    <div class="m-box" id="mBox">
+      <button class="m-close" onclick="closeSec()" aria-label="Close">&times;</button>
+      <div class="m-icon"><i class="fas fa-shield-halved"></i></div>
+      <div class="m-title">RESTRICTED ACCESS</div>
+      <p class="m-desc">AUTHENTICATION REQUIRED TO CONTINUE</p>
+      <div class="m-attempts" id="mDots"></div>
+      <input type="password" id="mInp" class="m-input" placeholder="ENTER KEY" autocomplete="off" onkeydown="if(event.key==='Enter')tryLogin()">
+      <div class="m-lockout" id="mLock"></div>
+      <div id="mErr" class="m-err">ACCESS DENIED — INVALID KEY</div>
+      <div class="m-hint">HINT: THE BRAND NAME, LOWERCASE</div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="confirm-overlay" id="cfmOverlay">
+    <div class="confirm-box">
+      <h3 id="cfmTitle">CONFIRM ACTION</h3>
+      <p id="cfmMsg">Are you sure?</p>
+      <div class="confirm-btns">
+        <button class="btn btn-g2 btn-sm" onclick="closeCfm()">Cancel</button>
+        <button class="btn btn-d btn-sm" id="cfmYes">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="logo" onclick="goPublic()" tabindex="0" role="button" aria-label="Home">
+      <div class="logo-t">PLUG<span>NATION</span></div>
+      <div class="logo-s">Smart Digital Solutions</div>
+    </div>
+    <div class="nav-links" id="navMenu" role="menubar">
+      <a href="#home" class="nav-a act" role="menuitem" onclick="goPublic()">Home</a>
+      <a href="#industries" class="nav-a" role="menuitem" onclick="goPublic()">Services</a>
+      <a href="#solutions" class="nav-a" role="menuitem" onclick="goPublic()">Pricing</a>
+      <a href="#contact" class="nav-a" role="menuitem" onclick="goPublic()">Contact</a>
+    </div>
+    <div class="nav-acts">
+      <button class="admin-btn" id="admBtn" onclick="handleAdm()" aria-label="Admin toggle">
+        <i class="fas fa-terminal"></i> Admin
+      </button>
+      <a href="https://wa.me/254768464489" target="_blank" class="wa-btn" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+      <div class="nav-tog" id="navTog" onclick="togMob()" tabindex="0" role="button" aria-label="Menu"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+
+  <!-- PUBLIC SITE -->
+  <div id="siteW">
+    <canvas id="cBg"></canvas>
+    <section id="home" class="hero">
+      <div class="shapes"><div class="sh sh-1"></div><div class="sh sh-2"></div><div class="sh sh-3"></div><div class="sh sh-4"></div><div class="sh sh-5"></div></div>
+      <div class="container">
+        <div class="hero-c">
+          <div class="hero-badge"><span class="pdot"></span><span>SYSTEMS ONLINE</span></div>
+          <h1 class="g-title" data-text="POWERING SMART DIGITAL SOLUTIONS">POWERING <span class="aw">SMART</span> DIGITAL SOLUTIONS</h1>
+          <div class="typeline" id="typL"><span class="cb">|</span></div>
+          <p class="hero-d">Choose your business type and get systems tailored to your exact needs — no fluff, no jargon, just tools that work.</p>
+          <div class="btn-g">
+            <a href="#industries" class="btn btn-p"><i class="fas fa-bolt"></i> Choose Your Industry</a>
+            <a href="https://wa.me/254768464489" target="_blank" class="btn btn-wa"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+          </div>
+          <div class="mini-cap">
+            <p>Not ready yet? Get a free system plan delivered to your inbox.</p>
+            <form class="cap-form" id="hCapF">
+              <input type="email" class="inp" placeholder="Enter your email address" required aria-label="Email">
+              <button type="submit" class="btn btn-g2 btn-sm">Get Free Plan</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="industries" class="industry-section">
+      <div class="container">
+        <div class="sh-dr rv"><div class="sh-label">What We Build</div><h2 class="sh-title">SELECT YOUR BUSINESS TYPE</h2><p class="sh-sub">Click on your industry to see exactly what we can build for you.</p></div>
+        <div class="ind-grid" id="indG"></div>
+      </div>
+    </section>
+    <section id="solutions" class="sol-sec">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:55px"><h2 id="solT" style="font-family:'Orbitron';color:var(--accent);font-size:clamp(1.3rem,3.2vw,2rem);">System Solutions</h2><p id="solS" style="color:var(--muted);margin-top:10px;font-size:1rem;">Your tailored business stack.</p></div>
+        <div class="sol-grid">
+          <div class="sol-box"><h3 class="sol-bt">Solutions Included</h3><ul class="sol-list" id="solF"></ul></div>
+          <div class="sol-box"><h3 class="sol-bt">Investment Levels</h3><div style="margin-top:8px"><button class="btn btn-g2 btn-sm" id="revBtn" onclick="togPrice()" style="border-color:var(--accent);color:var(--accent);width:100%;justify-content:center"><i class="fas fa-lock" style="font-size:.72rem"></i> Reveal Investment Levels</button></div><div id="prC" style="max-height:0;overflow:hidden;opacity:0;margin-top:14px;transition:all .5s ease"><div id="solP"></div></div></div>
+        </div>
+        <div style="text-align:center;margin-top:55px"><a href="#" id="solCta" class="btn btn-p" target="_blank"><i class="fas fa-rocket"></i> Build My System</a></div>
+      </div>
+    </section>
+    <section style="padding-top:80px">
+      <div class="container">
+        <div class="sh-dr rv"><div class="sh-label">Why PlugNation</div><h2 class="sh-title">WHY BUSINESSES CHOOSE US</h2></div>
+        <div class="tr-grid">
+          <div class="tr-item rv rv-d1"><div class="tr-ic"><i class="fas fa-bolt"></i></div><h3 class="tr-t">Practical Solutions</h3></div>
+          <div class="tr-item rv rv-d2"><div class="tr-ic"><i class="fas fa-comments"></i></div><h3 class="tr-t">Clear Communication</h3></div>
+          <div class="tr-item rv rv-d3"><div class="tr-ic"><i class="fas fa-clock"></i></div><h3 class="tr-t">Saves You Time</h3></div>
+          <div class="tr-item rv rv-d4"><div class="tr-ic"><i class="fas fa-graduation-cap"></i></div><h3 class="tr-t">Real Expertise</h3></div>
+          <div class="tr-item rv rv-d5"><div class="tr-ic"><i class="fas fa-gem"></i></div><h3 class="tr-t">Professional Grade</h3></div>
+        </div>
+      </div>
+    </section>
+    <section id="contact" style="padding-top:80px">
+      <div class="container">
+        <div class="cta-box rv">
+          <h3 style="font-family:'Orbitron';margin-bottom:10px;font-size:1.2rem;font-weight:700">Not Ready Yet?</h3>
+          <p style="color:var(--muted);margin-bottom:28px;font-size:.95rem">Get a free system strategy document and decide when you're ready.</p>
+          <form class="cap-form" id="fCapF">
+            <input type="email" class="inp" placeholder="Enter your email" required aria-label="Email">
+            <button type="submit" class="btn btn-p btn-sm">Get Free Strategy</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div class="container"><div class="ft-inner">
+        <div><div class="ft-logo">PLUGNATION</div><div class="ft-tag">Helping businesses work smarter, not harder.</div></div>
+        <div class="ft-links"><a href="#home" onclick="goPublic()">Home</a><a href="#industries" onclick="goPublic()">Services</a><a href="https://wa.me/254768464489" target="_blank">WhatsApp</a></div>
+        <div class="ft-copy">&copy; 2024 PlugNation Studios. All rights reserved.</div>
+      </div></div>
+    </footer>
+  </div>
+
+  <!-- OPS CENTER -->
+  <div id="opsC">
+    <div class="ops-hd">
+      <button class="ops-tab act" data-v="tracker" onclick="swOps(this,'tracker')">Tracker</button>
+      <button class="ops-tab" data-v="intake" onclick="swOps(this,'intake')">Intake</button>
+      <button class="ops-tab" data-v="template" onclick="swOps(this,'template')">Template</button>
+      <div class="ops-hd-r">
+        <div class="ops-timer" id="opsTimer">SESSION: 15:00</div>
+        <div class="ops-live"><span class="ld"></span> LIVE</div>
+      </div>
+    </div>
+    <!-- TRACKER -->
+    <div id="ops-tracker" class="ops-v act">
+      <div class="stats-r">
+        <div class="st-card" data-label="SYS::TOTAL"><h3 id="sTotal">0</h3><p>Total Clients</p></div>
+        <div class="st-card" data-label="SYS::ACTIVE"><h3 id="sActive">0</h3><p>Active Projects</p></div>
+        <div class="st-card" data-label="SYS::REVENUE"><h3 id="sRev">$0</h3><p>Total Revenue</p></div>
+        <div class="st-card" data-label="SYS::DONE"><h3 id="sDone">0</h3><p>Completed</p></div>
+      </div>
+      <div class="ops-toolbar">
+        <input type="text" class="ops-search" id="opsSearch" placeholder="Search clients..." oninput="renderTracker()">
+        <select class="ops-filter" id="opsFilter" onchange="renderTracker()">
+          <option value="all">All Status</option>
+          <option value="lead">Lead</option>
+          <option value="paid">Paid</option>
+          <option value="progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        <button class="ops-fbtn primary" onclick="switchToIntake()"><i class="fas fa-plus"></i> Add Client</button>
+        <button class="ops-fbtn" onclick="exportData()"><i class="fas fa-download"></i> Export</button>
+      </div>
+      <div style="overflow-x:auto;border:1px solid #080808;border-radius:var(--radius)">
+        <table class="dt"><thead><tr><th>Client</th><th>Type</th><th>Phone</th><th>Amount</th><th>Status</th><th>Progress</th><th>Actions</th></tr></thead><tbody id="trkBody"></tbody></table>
+      </div>
+    </div>
+    <!-- INTAKE -->
+    <div id="ops-intake" class="ops-v">
+      <div class="ob-wrap">
+        <div class="ob-hd"><h2><i class="fas fa-user-plus" style="margin-right:8px"></i>CLIENT INTAKE</h2><p>Complete all steps to add a new client to the system.</p></div>
+        <div class="ob-steps">
+          <div class="ob-step act" id="obS1"><i class="fas fa-building"></i>Business Info</div>
+          <div class="ob-step" id="obS2"><i class="fas fa-tags"></i>Services</div>
+          <div class="ob-step" id="obS3"><i class="fas fa-credit-card"></i>Payment</div>
+        </div>
+        <div class="ob-panel act" id="obP1">
+          <div class="fg"><label>Business Name</label><input type="text" class="fi" id="obName" placeholder="e.g. Alpha Gym"><div class="err-msg" id="obNameErr">Business name is required</div></div>
+          <div class="fg"><label>Business Type</label><select class="fi" id="obType"><option value="">Select type...</option><option>Small Business</option><option>Gym & Fitness</option><option>Real Estate</option><option>Online Store</option><option>Professional</option><option>Restaurant</option><option>Creator</option></select><div class="err-msg" id="obTypeErr">Please select a business type</div></div>
+          <div class="fg"><label>Phone Number</label><input type="tel" class="fi" id="obPhone" placeholder="+254 768 464 489"><div class="err-msg" id="obPhoneErr">Phone number is required</div></div>
+          <div class="ob-btns"><button class="ob-nxt" onclick="obReset()" type="button">Reset</button><button class="ob-sub" onclick="obNext(1)" type="button">Next Step <i class="fas fa-arrow-right"></i></button></div>
+        </div>
+        <div class="ob-panel" id="obP2">
+          <div class="fg"><label>Main Services / Products</label><textarea class="fi" id="obSvc" rows="4" placeholder="List your main services or products..."></textarea><div class="err-msg" id="obSvcErr">Please list at least one service</div></div>
+          <div class="fg"><label>Additional Notes</label><textarea class="fi" id="obNotes" rows="3" placeholder="Any special requirements..."></textarea></div>
+          <div class="ob-btns"><button class="ob-nxt" onclick="obBack(2)" type="button"><i class="fas fa-arrow-left"></i> Back</button><button class="ob-sub" onclick="obNext(2)" type="button">Next Step <i class="fas fa-arrow-right"></i></button></div>
+        </div>
+        <div class="ob-panel" id="obP3">
+          <div class="fg"><label>Payment Amount ($)</label><input type="number" class="fi" id="obAmt" placeholder="e.g. 180" min="0"><div class="err-msg" id="obAmtErr">Enter a valid amount</div></div>
+          <div class="fg"><label>Payment Tier</label><select class="fi" id="obTier"><option value="Starter">Starter</option><option value="Business" selected>Business</option><option value="Advanced">Advanced</option></select></div>
+          <div style="background:rgba(0,255,204,.03);border:1px solid rgba(0,255,204,.08);padding:18px;border-radius:var(--radius);margin-bottom:18px">
+            <div style="color:var(--secondary);font-size:.7rem;letter-spacing:2px;margin-bottom:8px">ORDER SUMMARY</div>
+            <div id="obSummary" style="color:#555;font-size:.8rem;line-height:1.8"></div>
+          </div>
+          <div class="ob-btns"><button class="ob-nxt" onclick="obBack(3)" type="button"><i class="fas fa-arrow-left"></i> Back</button><button class="ob-sub" onclick="obSubmit()" type="button"><i class="fas fa-check"></i> Save & Add Client</button></div>
+        </div>
+      </div>
+    </div>
+    <!-- TEMPLATE -->
+    <div id="ops-template" class="ops-v" style="padding:0">
+      <div class="cli-wrap" style="height:100%">
+        <aside class="cli-sb">
+          <div class="cli-logo" id="tmpLogo">SELECT CLIENT</div>
+          <nav>
+            <div class="cli-nav-item act"><i class="fas fa-chart-bar"></i> Dashboard</div>
+            <div class="cli-nav-item"><i class="fas fa-users"></i> Members</div>
+            <div class="cli-nav-item"><i class="fas fa-credit-card"></i> Payments</div>
+            <div class="cli-nav-item"><i class="fas fa-calendar"></i> Schedule</div>
+            <div class="cli-nav-item"><i class="fas fa-cog"></i> Settings</div>
+          </nav>
+        </aside>
+        <main class="cli-main">
+          <div class="cli-top">
+            <div class="cli-pt">Dashboard Preview</div>
+            <select class="ops-filter" id="tmpSelect" onchange="updateTemplate()" style="min-width:180px">
+              <option value="">Choose a client...</option>
+            </select>
+          </div>
+          <div id="tmpContent">
+            <div class="empty-state"><i class="fas fa-eye"></i><p>Select a paid client from the dropdown to preview their system.</p></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===================================================
+       TOAST SYSTEM
+    =================================================== */
+    function toast(msg, type='success') {
+      const c = document.getElementById('tBox');
+      const t = document.createElement('div');
+      t.className = 'toast ' + type;
+      const ic = {success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle',warn:'fa-exclamation-triangle'};
+      t.innerHTML = '<i class="fas '+(ic[type]||ic.info)+'"></i> '+msg;
+      c.appendChild(t);
+      setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3500);
+    }
+
+    /* ===================================================
+       CUSTOM CURSOR
+    =================================================== */
+    const cDot = document.getElementById('cDot'), cRing = document.getElementById('cRing');
+    let cx = 0, cy = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; cDot.style.left = cx-3+'px'; cDot.style.top = cy-3+'px'; });
+    function animCur() { rx += (cx-rx)*.12; ry += (cy-ry)*.12; cRing.style.left = rx-19+'px'; cRing.style.top = ry-19+'px'; requestAnimationFrame(animCur); }
+    animCur();
+    const hSel = 'a,button,.ind-card,.nav-a,.tr-item,.pr-card,.ops-tab,.ob,.ops-fbtn,input,textarea,select,.tilt-w';
+    document.addEventListener('mouseover', e => { if(e.target.closest(hSel)) cRing.classList.add('hov'); });
+    document.addEventListener('mouseout', e => { if(e.target.closest(hSel)) cRing.classList.remove('hov'); });
+
+    /* ===================================================
+       SCROLL PROGRESS
+    =================================================== */
+    window.addEventListener('scroll', () => {
+      const s = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('sProg').style.width = (h > 0 ? s/h*100 : 0) + '%';
+      document.getElementById('mainNav').classList.toggle('scrolled', s > 60);
+      const secs = ['home','industries','solutions','contact'];
+      let cur = 'home';
+      secs.forEach(id => { const el = document.getElementById(id); if(el && el.offsetTop-200 <= s) cur = id; });
+      document.querySelectorAll('.nav-a').forEach(a => a.classList.toggle('act', a.getAttribute('href') === '#'+cur));
+    });
+
+    /* ===================================================
+       SECURITY SYSTEM (Rate-limited, lockout, session)
+    =================================================== */
+    const SEC_KEY = 'plugnation';
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_SEC = 60;
+    const SESSION_SEC = 900; // 15 min
+    let loggedIn = false, attempts = 0, lockoutEnd = 0, sessionEnd = 0, sessionInterval = null;
+
+    function renderDots() {
+      const c = document.getElementById('mDots');
+      c.innerHTML = '';
+      for(let i = 0; i < MAX_ATTEMPTS; i++) {
+        const d = document.createElement('div');
+        d.className = 'm-dot' + (i < attempts ? ' used' : '');
+        c.appendChild(d);
+      }
+    }
+
+    function handleAdm() {
+      if(loggedIn) { logout(); return; }
+      if(Date.now() < lockoutEnd) { showLockoutState(); return; }
+      showSec();
+    }
+
+    function showSec() {
+      document.getElementById('secModal').classList.add('on');
+      const box = document.getElementById('mBox');
+      const inp = document.getElementById('mInp');
+      const lock = document.getElementById('mLock');
+      box.classList.remove('locked');
+      inp.style.display = '';
+      lock.classList.remove('show');
+      document.getElementById('mErr').classList.remove('show');
+      inp.value = '';
+      renderDots();
+      if(attempts >= MAX_ATTEMPTS) { startLockout(); return; }
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    function closeSec() { document.getElementById('secModal').classList.remove('on'); }
+
+    function tryLogin() {
+      if(Date.now() < lockoutEnd) return;
+      const inp = document.getElementById('mInp');
+      const box = document.getElementById('mBox');
+      if(inp.value === SEC_KEY) {
+        loggedIn = true; attempts = 0;
+        closeSec();
+        enterOps();
+        toast('Access granted — Ops Center online','success');
+      } else {
+        attempts++;
+        renderDots();
+        document.getElementById('mErr').classList.add('show');
+        inp.classList.add('shake');
+        setTimeout(() => inp.classList.remove('shake'), 500);
+        inp.value = ''; inp.focus();
+        if(attempts >= MAX_ATTEMPTS) { startLockout(); }
+        else { toast('Invalid key — '+(MAX_ATTEMPTS-attempts)+' attempts remaining','error'); }
+      }
+    }
+
+    function startLockout() {
+      lockoutEnd = Date.now() + LOCKOUT_SEC * 1000;
+      const box = document.getElementById('mBox');
+      const inp = document.getElementById('mInp');
+      const lock = document.getElementById('mLock');
+      box.classList.add('locked');
+      inp.style.display = 'none';
+      lock.classList.add('show');
+      document.getElementById('mErr').classList.remove('show');
+      toast('Too many failed attempts — locked for '+LOCKOUT_SEC+'s','error');
+      updateLockout();
+    }
+
+    function updateLockout() {
+      const lock = document.getElementById('mLock');
+      const remaining = Math.max(0, Math.ceil((lockoutEnd - Date.now()) / 1000));
+      if(remaining <= 0) {
+        lock.classList.remove('show');
+        document.getElementById('mBox').classList.remove('locked');
+        document.getElementById('mInp').style.display = '';
+        attempts = 0; renderDots();
+        toast('Lockout ended — try again','info');
+        return;
+      }
+      lock.textContent = 'LOCKED — ' + remaining + 's';
+      setTimeout(updateLockout, 1000);
+    }
+
+    function showLockoutState() { showSec(); startLockout(); }
+
+    /* Session management */
+    function startSession() {
+      sessionEnd = Date.now() + SESSION_SEC * 1000;
+      document.getElementById('sessBar').classList.add('on');
+      updateSession();
+      sessionInterval = setInterval(updateSession, 1000);
+    }
+
+    function updateSession() {
+      const rem = Math.max(0, (sessionEnd - Date.now()) / 1000);
+      const pct = (rem / SESSION_SEC) * 100;
+      document.getElementById('sessFill').style.width = pct + '%';
+      const m = Math.floor(rem/60), s = Math.floor(rem%60);
+      const el = document.getElementById('opsTimer');
+      if(el) el.textContent = 'SESSION: ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+      if(pct < 20) document.getElementById('sessFill').style.background = 'var(--danger)';
+      else if(pct < 50) document.getElementById('sessFill').style.background = 'var(--warn)';
+      else document.getElementById('sessFill').style.background = 'var(--secondary)';
+      if(rem <= 0) { logout(); toast('Session expired — auto-logged out','warn'); }
+    }
+
+    function endSession() {
+      clearInterval(sessionInterval);
+      document.getElementById('sessBar').classList.remove('on');
+    }
+
+    function logout() {
+      loggedIn = false; endSession();
+      document.getElementById('admBtn').classList.remove('in');
+      goPublic();
+      toast('Logged out of admin mode','info');
+    }
+
+    function enterOps() {
+      document.body.classList.add('ops');
+      document.getElementById('admBtn').classList.add('in');
+      if(window.animId) cancelAnimationFrame(window.animId);
+      startSession();
+      renderTracker();
+      updateTemplateSelect();
+    }
+
+    function goPublic() {
+      document.body.classList.remove('ops');
+      document.getElementById('navMenu').classList.remove('act');
+      document.getElementById('navTog').classList.remove('act');
+    }
+
+    function togMob() {
+      document.getElementById('navMenu').classList.toggle('act');
+      document.getElementById('navTog').classList.toggle('act');
+    }
+
+    /* ===================================================
+       TYPING EFFECT
+    =================================================== */
+    const phrases = ['Sales tracking for small businesses.','Membership management for gyms.','Property listings for real estate.','E-commerce systems for online stores.','Booking pages for professionals.','Online ordering for restaurants.','Portfolio sites for creators.'];
+    let pi=0, ci=0, del=false;
+    const typEl = document.getElementById('typL');
+    function typeEf() {
+      if(document.body.classList.contains('ops')){requestAnimationFrame(typeEf);return}
+      const cur = phrases[pi];
+      if(!del){typEl.innerHTML=cur.substring(0,ci+1)+'<span class="cb">|</span>';ci++;if(ci===cur.length){del=true;setTimeout(typeEf,2200);return}setTimeout(typeEf,50)}
+      else{typEl.innerHTML=cur.substring(0,ci-1)+'<span class="cb">|</span>';ci--;if(ci===0){del=false;pi=(pi+1)%phrases.length;setTimeout(typeEf,400);return}setTimeout(typeEf,28)}
+    }
+    setTimeout(typeEf,1500);
+
+    /* ===================================================
+       INDUSTRY DATA & CARDS
+    =================================================== */
+    const solData = {
+      'small-biz':{title:'Smart Systems for Small Businesses',sub:'Track sales, manage inventory, and stop losing money to messy records.',features:['Sales & Inventory Tracking System','Customer Management Dashboard','Professional Business Website'],pricing:[{t:'STARTER',p:'$80',d:'Quick setup with basic tracking',r:false},{t:'BUSINESS',p:'$180',d:'Full tracking + client dashboard',r:true},{t:'ADVANCED',p:'$350',d:'Website + automation + analytics',r:false}],cta:'Build My Small Business System',wa:'Hi! I\'m interested in building a Small Business system.'},
+      'gym':{title:'Digital Systems for Gyms & Fitness',sub:'Manage members, track payments, and streamline bookings.',features:['Membership Management System','Payment Tracking & Receipts','Booking & Schedule Management'],pricing:[{t:'STARTER',p:'$80',d:'Membership tracking',r:false},{t:'BUSINESS',p:'$180',d:'+ Payment tracking & receipts',r:true},{t:'ADVANCED',p:'$350',d:'Full automation + booking',r:false}],cta:'Build My Gym System',wa:'Hi! I\'m interested in building a Gym system.'},
+      'real-estate':{title:'Professional Systems for Real Estate',sub:'Showcase properties and manage client inquiries efficiently.',features:['Property Listing Website','Inquiry & Lead Management','Automated Follow-Up System'],pricing:[{t:'STARTER',p:'$100',d:'Property listing website',r:false},{t:'BUSINESS',p:'$220',d:'Website + client management',r:true},{t:'ADVANCED',p:'$400',d:'Full system + automation',r:false}],cta:'Build My Real Estate System',wa:'Hi! I\'m interested in building a Real Estate system.'},
+      'store':{title:'Smart Systems for Online Sellers',sub:'Manage orders, track inventory, and scale your store.',features:['E-commerce Website','Order & Inventory Tracking','Customer Management System'],pricing:[{t:'STARTER',p:'$90',d:'Basic online store',r:false},{t:'BUSINESS',p:'$200',d:'Store + inventory tracking',r:true},{t:'ADVANCED',p:'$400',d:'Full automation & analytics',r:false}],cta:'Build My Online Store',wa:'Hi! I\'m interested in building an Online Store.'},
+      'pro':{title:'Systems for Professionals',sub:'Build credibility, manage clients, and grow your brand.',features:['Professional Website','Client Management System','Appointment Booking Page'],pricing:[{t:'STARTER',p:'$100',d:'Website + basic booking',r:false},{t:'BUSINESS',p:'$220',d:'+ client management',r:true},{t:'ADVANCED',p:'$400',d:'Full system + automation',r:false}],cta:'Build My Professional System',wa:'Hi! I\'m interested in building a Professional system.'},
+      'restaurant':{title:'Digital Solutions for Restaurants',sub:'Attract more customers with online menus and ordering.',features:['Menu Website','Online Ordering System','Customer Management Dashboard'],pricing:[{t:'STARTER',p:'$90',d:'Digital menu website',r:false},{t:'BUSINESS',p:'$200',d:'Menu + online ordering',r:true},{t:'ADVANCED',p:'$380',d:'Full system + analytics',r:false}],cta:'Build My Restaurant System',wa:'Hi! I\'m interested in building a Restaurant system.'},
+      'creator':{title:'Portfolio & Booking for Creators',sub:'Showcase your work and manage bookings seamlessly.',features:['Portfolio Website','Booking & Contact Page','Client Management System'],pricing:[{t:'STARTER',p:'$80',d:'Portfolio website',r:false},{t:'BUSINESS',p:'$180',d:'Portfolio + booking system',r:true},{t:'ADVANCED',p:'$350',d:'Full system + automation',r:false}],cta:'Build My Creator System',wa:'Hi! I\'m interested in building a Creator system.'}
+    };
+    const cards = [
+      {id:'small-biz',icon:'fa-building',title:'Small Business',desc:'Track sales, manage inventory, and grow faster.'},
+      {id:'real-estate',icon:'fa-house',title:'Real Estate',desc:'Show properties professionally and manage leads.'},
+      {id:'gym',icon:'fa-dumbbell',title:'Gym & Fitness',desc:'Simplify membership, payments, and scheduling.'},
+      {id:'store',icon:'fa-cart-shopping',title:'Online Store',desc:'Organize orders, track stock, and scale easily.'},
+      {id:'pro',icon:'fa-briefcase',title:'Professionals',desc:'Build credibility, manage clients, and grow.'},
+      {id:'restaurant',icon:'fa-utensils',title:'Restaurant',desc:'Show menus, accept orders, and reduce chaos.'},
+      {id:'creator',icon:'fa-camera',title:'Creators',desc:'Showcase your work and manage bookings.'}
+    ];
+    const indG = document.getElementById('indG');
+    cards.forEach((c,i) => {
+      const el = document.createElement('div');
+      el.className = 'tilt-w rv rv-d'+Math.min(i+1,5);
+      el.innerHTML = '<div class="ind-card" onclick="showSol(\''+c.id+'\')"><div class="shine"></div><div class="ind-hover">VIEW SOLUTIONS</div><div class="cc"><div class="cc-icon"><i class="fas '+c.icon+'"></i></div><h3 class="cc-t">'+c.title+'</h3><p class="cc-d">'+c.desc+'</p></div><div class="cc-ar"><i class="fas fa-arrow-up-right"></i></div></div>';
+      indG.appendChild(el);
+    });
+
+    /* 3D TILT */
+    function initTilt() {
+      document.querySelectorAll('.tilt-w').forEach(w => {
+        const inner = w.querySelector('.ind-card'), shine = w.querySelector('.shine');
+        w.addEventListener('mousemove', e => {
+          const r = w.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
+          inner.style.transform = 'rotateX('+((y-r.height/2)/r.height*-8)+'deg) rotateY('+((x-r.width/2)/r.width*8)+'deg) scale(1.02)';
+          if(shine){shine.style.setProperty('--sx',(x/r.width*100)+'%');shine.style.setProperty('--sy',(y/r.height*100)+'%')}
+        });
+        w.addEventListener('mouseleave', () => { inner.style.transform = 'rotateX(0) rotateY(0) scale(1)'; });
+      });
+    }
+    initTilt();
+
+    /* Show solution */
+    function showSol(k) {
+      const d = solData[k]; if(!d) return;
+      const pc = document.getElementById('prC'); pc.style.maxHeight='0'; pc.style.opacity='0';
+      const rb = document.getElementById('revBtn');
+      rb.innerHTML='<i class="fas fa-lock" style="font-size:.72rem"></i> Reveal Investment Levels'; rb.style.borderColor='var(--accent)'; rb.style.color='var(--accent)';
+      document.getElementById('solT').innerText=d.title;
+      document.getElementById('solS').innerText=d.sub;
+      document.getElementById('solF').innerHTML=d.features.map(f=>'<li><span class="ci"><i class="fas fa-check"></i></span> '+f+'</li>').join('');
+      document.getElementById('solP').innerHTML=d.pricing.map(p=>'<div class="pr-card'+(p.r?' rec':'')+'"><div class="pr-tier">'+p.t+'</div><div class="pr-amt">'+p.p+'</div><div class="pr-desc">'+p.d+'</div></div>').join('');
+      const cta = document.getElementById('solCta');
+      cta.href='https://wa.me/254768464489?text='+encodeURIComponent(d.wa);
+      cta.innerHTML='<i class="fas fa-rocket"></i> '+d.cta;
+      const sec = document.getElementById('solutions'); sec.style.display='block'; sec.style.opacity='0';
+      setTimeout(()=>{sec.scrollIntoView({behavior:'smooth',block:'start'});requestAnimationFrame(()=>{sec.style.opacity='1'})},50);
+    }
+    function togPrice() {
+      const c=document.getElementById('prC'),b=document.getElementById('revBtn');
+      if(c.style.maxHeight==='0px'||!c.style.maxHeight){c.style.maxHeight='500px';c.style.opacity='1';b.innerHTML='<i class="fas fa-unlock" style="font-size:.72rem"></i> Hide Levels';b.style.borderColor='#fff';b.style.color='#fff'}
+      else{c.style.maxHeight='0';c.style.opacity='0';b.innerHTML='<i class="fas fa-lock" style="font-size:.72rem"></i> Reveal Investment Levels';b.style.borderColor='var(--accent)';b.style.color='var(--accent)'}
+    }
+
+    /* ===================================================
+       OPS CENTER — CLIENT DATA STORE
+    =================================================== */
+    let clients = [
+      {id:1,name:'John Doe',type:'Gym & Fitness',phone:'+254 712 345 678',services:'Membership tracking, payment receipts',amount:350,status:'progress',progress:65,tier:'Advanced',date:'2024-11-15'},
+      {id:2,name:'Jane Smith',type:'Real Estate',phone:'+254 723 456 789',services:'Property listing website',amount:220,status:'lead',progress:15,tier:'Business',date:'2024-11-20'},
+      {id:3,name:'Mike Johnson',type:'Online Store',phone:'+254 734 567 890',services:'E-commerce, inventory tracking',amount:400,status:'progress',progress:88,tier:'Advanced',date:'2024-11-10'},
+      {id:4,name:'Sarah Lee',type:'Restaurant',phone:'+254 745 678 901',services:'Menu website, online ordering',amount:200,status:'done',progress:100,tier:'Business',date:'2024-10-28'},
+      {id:5,name:'David Kim',type:'Professional',phone:'+254 756 789 012',services:'Professional website, booking',amount:100,status:'lead',progress:8,tier:'Starter',date:'2024-11-22'},
+      {id:6,name:'Grace Wanjiku',type:'Small Business',phone:'+254 767 890 123',services:'Sales tracking, inventory',amount:180,status:'paid',progress:30,tier:'Business',date:'2024-11-18'},
+      {id:7,name:'Alex Ochieng',type:'Creator',phone:'+254 778 901 234',services:'Portfolio website, booking page',amount:350,status:'done',progress:100,tier:'Advanced',date:'2024-10-15'},
+      {id:8,name:'Fatuma Hassan',type:'Gym & Fitness',phone:'+254 789 012 345',services:'Membership management',amount:80,status:'paid',progress:22,tier:'Starter',date:'2024-11-25'}
+    ];
+    let nextId = 9;
+
+    function getFiltered() {
+      const q = document.getElementById('opsSearch').value.toLowerCase();
+      const f = document.getElementById('opsFilter').value;
+      return clients.filter(c => {
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q) || c.phone.includes(q);
+        const matchF = f === 'all' || c.status === f;
+        return matchQ && matchF;
+      });
+    }
+
+    function renderTracker() {
+      const filtered = getFiltered();
+      const tbody = document.getElementById('trkBody');
+      if(filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="fas fa-inbox"></i><p>No clients found</p></div></td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map(c => {
+          const pClass = c.progress >= 80 ? 'h' : c.progress >= 40 ? 'm' : 'l';
+          const sbClass = c.status === 'lead' ? 'sb-lead' : c.status === 'paid' ? 'sb-paid' : c.status === 'progress' ? 'sb-prog' : 'sb-done';
+          const sLabel = c.status === 'lead' ? 'LEAD' : c.status === 'paid' ? 'PAID' : c.status === 'progress' ? 'IN PROGRESS' : 'DONE';
+          let actions = '';
+          if(c.status === 'lead') actions = '<button class="ob" onclick="advanceStatus('+c.id+',\'paid\')"><i class="fas fa-arrow-right"></i> Convert</button>';
+          else if(c.status === 'paid') actions = '<button class="ob" onclick="advanceStatus('+c.id+',\'progress\')"><i class="fas fa-play"></i> Start</button>';
+          else if(c.status === 'progress') actions = '<button class="ob" onclick="advanceStatus('+c.id+',\'done\')"><i class="fas fa-check"></i> Complete</button>';
+          else actions = '<span style="color:#333;font-size:.7rem;letter-spacing:1px">CLOSED</span>';
+          actions += ' <button class="ob dng" onclick="confirmDelete('+c.id+')"><i class="fas fa-trash"></i></button>';
+          return '<tr class="fade-in"><td style="color:#fff">'+c.name+'</td><td>'+c.type+'</td><td style="color:#555">'+c.phone+'</td><td style="color:#fff">$'+c.amount+'</td><td><span class="sb '+sbClass+'">'+sLabel+'</span></td><td><div class="pb-trk"><div class="pb-fill '+pClass+'" style="width:'+c.progress+'%"></div></div><span class="pb-pct">'+c.progress+'%</span></td><td style="white-space:nowrap">'+actions+'</td></tr>';
+        }).join('');
+      }
+      updateStats();
+    }
+
+    function updateStats() {
+      const total = clients.length;
+      const active = clients.filter(c => c.status === 'progress').length;
+      const rev = clients.filter(c => c.status !== 'lead').reduce((s,c) => s+c.amount, 0);
+      const done = clients.filter(c => c.status === 'done').length;
+      animNum('sTotal', total); animNum('sActive', active);
+      document.getElementById('sRev').textContent = '$'+rev.toLocaleString();
+      animNum('sDone', done);
+    }
+
+    function animNum(id, target) {
+      const el = document.getElementById(id);
+      const cur = parseInt(el.textContent) || 0;
+      if(cur === target) return;
+      let v = cur; const step = target > cur ? 1 : -1;
+      const iv = setInterval(() => { v += step; el.textContent = v; if(v === target) clearInterval(iv); }, 50);
+    }
+
+    function advanceStatus(id, newStatus) {
+      const c = clients.find(x => x.id === id); if(!c) return;
+      c.status = newStatus;
+      if(newStatus === 'paid') c.progress = 25;
+      else if(newStatus === 'progress') c.progress = 50;
+      else if(newStatus === 'done') c.progress = 100;
+      renderTracker();
+      updateTemplateSelect();
+      toast(c.name + ' moved to ' + newStatus.toUpperCase(), 'success');
+    }
+
+    let deleteTarget = null;
+    function confirmDelete(id) {
+      deleteTarget = id;
+      const c = clients.find(x => x.id === id);
+      document.getElementById('cfmTitle').textContent = 'DELETE CLIENT';
+      document.getElementById('cfmMsg').textContent = 'Permanently remove ' + c.name + '? This cannot be undone.';
+      document.getElementById('cfmOverlay').classList.add('on');
+      document.getElementById('cfmYes').onclick = () => { deleteClient(id); closeCfm(); };
+    }
+    function closeCfm() { document.getElementById('cfmOverlay').classList.remove('on'); deleteTarget = null; }
+    function deleteClient(id) {
+      clients = clients.filter(c => c.id !== id);
+      renderTracker(); updateTemplateSelect();
+      toast('Client removed from system', 'warn');
+    }
+
+    function exportData() {
+      const data = JSON.stringify(clients, null, 2);
+      const blob = new Blob([data], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'plugnation-clients.json'; a.click();
+      URL.revokeObjectURL(url);
+      toast('Client data exported as JSON', 'info');
+    }
+
+    function switchToIntake() {
+      document.querySelectorAll('.ops-tab').forEach(t => t.classList.remove('act'));
+      document.querySelector('[data-v="intake"]').classList.add('act');
+      document.querySelectorAll('.ops-v').forEach(v => v.classList.remove('act'));
+      document.getElementById('ops-intake').classList.add('act');
+      obReset();
+    }
+
+    /* ===================================================
+       ONBOARDING (Multi-step, wired to tracker)
+    =================================================== */
+    let obStep = 1;
+    function obGoStep(n) {
+      obStep = n;
+      for(let i=1;i<=3;i++){document.getElementById('obS'+i).className='ob-step'+(i<n?' done':'')+(i===n?' act':'');document.getElementById('obP'+i).className='ob-panel'+(i===n?' act':'')}
+    }
+    function obReset() {
+      ['obName','obType','obPhone','obSvc','obNotes','obAmt'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+      document.getElementById('obTier').value='Business';
+      document.querySelectorAll('.err-msg').forEach(e => e.classList.remove('show'));
+      document.querySelectorAll('.fi').forEach(e => e.classList.remove('err'));
+      obGoStep(1);
+      updateObSummary();
+    }
+    function obBack(n) { obGoStep(n-1); clearErrs(); }
+    function clearErrs() { document.querySelectorAll('.err-msg').forEach(e => e.classList.remove('show')); document.querySelectorAll('.fi').forEach(e => e.classList.remove('err')); }
+    function showErr(inputId, errId) { document.getElementById(inputId).classList.add('err'); document.getElementById(errId).classList.add('show'); }
+
+    function obNext(from) {
+      clearErrs();
+      let valid = true;
+      if(from === 1) {
+        if(!document.getElementById('obName').value.trim()) { showErr('obName','obNameErr'); valid = false; }
+        if(!document.getElementById('obType').value) { showErr('obType','obTypeErr'); valid = false; }
+        if(!document.getElementById('obPhone').value.trim()) { showErr('obPhone','obPhoneErr'); valid = false; }
+        if(valid) obGoStep(2);
+      } else if(from === 2) {
+        if(!document.getElementById('obSvc').value.trim()) { showErr('obSvc','obSvcErr'); valid = false; }
+        if(valid) { obGoStep(3); updateObSummary(); }
+      }
+    }
+
+    function updateObSummary() {
+      const n = document.getElementById('obName').value || '—';
+      const t = document.getElementById('obType').value || '—';
+      const a = document.getElementById('obAmt').value || '0';
+      const ti = document.getElementById('obTier').value || 'Business';
+      document.getElementById('obSummary').innerHTML =
+        '<div>Business: <span style="color:#ccc">'+n+'</span></div>'+
+        '<div>Type: <span style="color:#ccc">'+t+'</span></div>'+
+        '<div>Tier: <span style="color:var(--secondary)">'+ti+'</span></div>'+
+        '<div>Amount: <span style="color:#fff;font-weight:700">$'+a+'</span></div>';
+    }
+    document.getElementById('obAmt').addEventListener('input', updateObSummary);
+    document.getElementById('obTier').addEventListener('change', updateObSummary);
+
+    function obSubmit() {
+      clearErrs();
+      const amt = parseFloat(document.getElementById('obAmt').value);
+      if(!amt || amt <= 0) { showErr('obAmt','obAmtErr'); return; }
+
+      const newClient = {
+        id: nextId++,
+        name: document.getElementById('obName').value.trim(),
+        type: document.getElementById('obType').value,
+        phone: document.getElementById('obPhone').value.trim(),
+        services: document.getElementById('obSvc').value.trim(),
+        amount: amt,
+        status: 'paid',
+        progress: 10,
+        tier: document.getElementById('obTier').value,
+        date: new Date().toISOString().split('T')[0]
+      };
+      clients.unshift(newClient);
+      toast(newClient.name + ' added to tracker — build initiated', 'success');
+      obReset();
+      /* Switch to tracker */
+      document.querySelectorAll('.ops-tab').forEach(t => t.classList.remove('act'));
+      document.querySelector('[data-v="tracker"]').classList.add('act');
+      document.querySelectorAll('.ops-v').forEach(v => v.classList.remove('act'));
+      document.getElementById('ops-tracker').classList.add('act');
+      renderTracker();
+      updateTemplateSelect();
+    }
+
+    /* ===================================================
+       TEMPLATE PREVIEW (Dynamic per client)
+    =================================================== */
+    function updateTemplateSelect() {
+      const sel = document.getElementById('tmpSelect');
+      const paid = clients.filter(c => c.status !== 'lead');
+      sel.innerHTML = '<option value="">Choose a client...</option>' + paid.map(c => '<option value="'+c.id+'">'+c.name+' — '+c.type+'</option>').join('');
+    }
+
+    function updateTemplate() {
+      const id = parseInt(document.getElementById('tmpSelect').value);
+      const c = clients.find(x => x.id === id);
+      const content = document.getElementById('tmpContent');
+      const logo = document.getElementById('tmpLogo');
+
+      if(!c) {
+        logo.textContent = 'SELECT CLIENT';
+        content.innerHTML = '<div class="empty-state"><i class="fas fa-eye"></i><p>Select a paid client from the dropdown to preview their system.</p></div>';
+        return;
+      }
+
+      logo.textContent = c.name.toUpperCase();
+      const typeMap = {
+        'Gym & Fitness': {stat1:'Total Members',v1:'124',stat2:'Active',v2:'89',stat3:'Revenue (MTD)',v3:'$3,420',stat4:'Expiring',v4:'12',
+          rows:[{n:'Sarah Connor',p:'Premium',s:'Active',e:'Dec 15, 2024',sc:'#00cc99'},{n:'John Wick',p:'Basic',s:'Pending',e:'Nov 28, 2024',sc:'#ff8c00'},{n:'Ellen Ripley',p:'Premium',s:'Active',e:'Jan 5, 2025',sc:'#00cc99'},{n:'Luke Skywalker',p:'Basic',s:'Expired',e:'Oct 30, 2024',sc:'#ff4444'}]},
+        'Real Estate': {stat1:'Total Properties',v1:'28',stat2:'Active Listings',v2:'15',stat3:'Inquiries (MTD)',v3:'47',stat4:'Viewings',v4:'12',
+          rows:[{n:'3BR Karen Villa',p:'KES 15M',s:'Available',e:'Listed Nov 20',sc:'#00cc99'},{n:'2BR Kilimani Apt',p:'KES 8M',s:'Under Offer',e:'Nov 18, 2024',sc:'#ff8c00'},{n:'4BR Runda House',p:'KES 32M',s:'Available',e:'Nov 22, 2024',sc:'#00cc99'}]},
+        'Online Store': {stat1:'Total Products',v1:'86',stat2:'Orders (MTD)',v2:'143',stat3:'Revenue (MTD)',v3:'$5,670',stat4:'Low Stock',v4:'8',
+          rows:[{n:'Order #1247',p:'Wireless Earbuds',s:'Shipped',e:'Nov 24',sc:'#00cc99'},{n:'Order #1246',p:'Phone Case',s:'Processing',e:'Nov 24',sc:'#ff8c00'},{n:'Order #1245',p:'USB Cable x3',s:'Delivered',e:'Nov 22',sc:'#00cc99'}]},
+        'Small Business': {stat1:'Total Sales',v1:'342',stat2:'Revenue (MTD)',v2:'$4,180',stat3:'Stock Items',v3:'67',stat4:'Top Product',v4:'Item A',
+          rows:[{n:'Sale #342',p:'Item A x2',s:'Completed',e:'Nov 24',sc:'#00cc99'},{n:'Sale #341',p:'Item B x1',s:'Pending',e:'Nov 24',sc:'#ff8c00'},{n:'Sale #340',p:'Item C x5',s:'Completed',e:'Nov 23',sc:'#00cc99'}]},
+        'Professional': {stat1:'Total Clients',v1:'38',stat2:'Upcoming',v2:'5',stat3:'Revenue (MTD)',v3:'$2,100',stat4:'Completed',v4:'156',
+          rows:[{n:'Alice Mwangi',p:'Consultation',s:'Scheduled',e:'Nov 26, 10am',sc:'#00cc99'},{n:'Bob Odhiambo',p:'Strategy Session',s:'Pending',e:'Nov 27, 2pm',sc:'#ff8c00'},{n:'Carol Akinyi',p:'Follow-up',s:'Completed',e:'Nov 22',sc:'#00cc99'}]},
+        'Restaurant': {stat1:'Menu Items',v1:'42',stat2:'Orders (MTD)',v2:'567',stat3:'Revenue (MTD)',v3:'$8,340',stat4:'Popular',v4:'Pilau',
+          rows:[{n:'Order #567',p:'Pilau + Soda',s:'Preparing',e:'Nov 24, 1:15pm',sc:'#ff8c00'},{n:'Order #566',p:'Nyama Choma',s:'Served',e:'Nov 24, 12:45pm',sc:'#00cc99'},{n:'Order #565',p:'Chapati x4',s:'Delivered',e:'Nov 24, 12:00pm',sc:'#00cc99'}]},
+        'Creator': {stat1:'Portfolio Items',v1:'24',stat2:'Bookings (MTD)',v2:'8',stat3:'Revenue (MTD)',v3:'$1,600',stat4:'Inquiries',v4:'15',
+          rows:[{n:'Wedding Shoot',p:'Dec 14',s:'Confirmed',e:'Paid $400',sc:'#00cc99'},{n:'Product Photos',p:'Nov 28',s:'Pending',e:'Awaiting deposit',sc:'#ff8c00'},{n:'Portrait Session',p:'Nov 20',s:'Completed',e:'Delivered',sc:'#00cc99'}]}
+      };
+      const d = typeMap[c.type] || typeMap['Small Business'];
+
+      content.innerHTML = '<div class="cli-cg">'+
+        '<div class="cli-sc" style="border-left:4px solid #FF8C00"><h4>'+d.stat1+'</h4><div class="num">'+d.v1+'</div></div>'+
+        '<div class="cli-sc" style="border-left:4px solid #00cc99"><h4>'+d.stat2+'</h4><div class="num">'+d.v2+'</div></div>'+
+        '<div class="cli-sc" style="border-left:4px solid #4488ff"><h4>'+d.stat3+'</h4><div class="num">'+d.v3+'</div></div>'+
+        '<div class="cli-sc" style="border-left:4px solid #ff4488"><h4>'+d.stat4+'</h4><div class="num">'+d.v4+'</div></div>'+
+        '</div>'+
+        '<div class="cli-tc"><table class="cli-tb"><thead><tr><th>Name</th><th>Detail</th><th>Status</th><th>Date / Info</th></tr></thead><tbody>'+
+        d.rows.map(r=>'<tr><td>'+r.n+'</td><td>'+r.p+'</td><td><span style="color:'+r.sc+';font-weight:600">'+r.s+'</span></td><td>'+r.e+'</td></tr>').join('')+
+        '</tbody></table></div>'+
+        '<div style="margin-top:20px;padding:14px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.05);font-size:.8rem;color:#999"><i class="fas fa-info-circle" style="margin-right:6px"></i> Preview for <strong style="color:#333">'+c.name+'</strong> ('+c.type+') — Tier: '+c.tier+' — $'+c.amount+'</div>';
+    }
+
+    function swOps(btn, v) {
+      document.querySelectorAll('.ops-v').forEach(x=>x.classList.remove('act'));
+      document.querySelectorAll('.ops-tab').forEach(b=>b.classList.remove('act'));
+      document.getElementById('ops-'+v).classList.add('act');
+      btn.classList.add('act');
+      if(v==='tracker') renderTracker();
+      if(v==='template') updateTemplateSelect();
+    }
+
+    /* ===================================================
+       FORM HANDLERS
+    =================================================== */
+    document.getElementById('hCapF').addEventListener('submit', e => { e.preventDefault(); toast('Free plan sent to your email!','success'); e.target.reset(); });
+    document.getElementById('fCapF').addEventListener('submit', e => { e.preventDefault(); toast('Strategy document sent! Check your inbox.','success'); e.target.reset(); });
+
+    /* ===================================================
+       PARTICLE BACKGROUND
+    =================================================== */
+    const canvas = document.getElementById('cBg'), ctx = canvas.getContext('2d');
+    let particles = [], mouse = {x:null,y:null}, animId;
+    function resizeC() { canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+    window.addEventListener('resize', () => { resizeC(); initP(); });
+    window.addEventListener('mousemove', e => { mouse.x=e.clientX; mouse.y=e.clientY; });
+    window.addEventListener('mouseleave', () => { mouse.x=null; mouse.y=null; });
+    resizeC();
+    class P {
+      constructor(){this.reset()}
+      reset(){this.x=Math.random()*canvas.width;this.y=Math.random()*canvas.height;this.bx=this.x;this.by=this.y;this.sz=Math.random()*1.6+.4;this.d=Math.random()*22+1;const r=Math.random();this.cl=r<.65?'rgba(0,255,204,0.3)':r<.88?'rgba(255,140,0,0.45)':'rgba(255,255,255,0.18)';this.vx=0;this.vy=0}
+      draw(){ctx.fillStyle=this.cl;ctx.beginPath();ctx.arc(this.x,this.y,Math.max(.1,this.sz),0,Math.PI*2);ctx.fill()}
+    }
+    function initP(){particles=[];const n=Math.min(Math.floor(canvas.height*canvas.width/8500),180);for(let i=0;i<n;i++)particles.push(new P)}
+    initP();
+    function animP(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(mouse.x!==null){const g=ctx.createRadialGradient(mouse.x,mouse.y,0,mouse.x,mouse.y,140);g.addColorStop(0,'rgba(255,140,0,0.025)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(mouse.x-140,mouse.y-140,280,280)}
+      for(let i=0;i<particles.length;i++){
+        const p=particles[i];
+        if(mouse.x!==null){const dx=mouse.x-p.x,dy=mouse.y-p.y,dist=Math.sqrt(dx*dx+dy*dy),md=110;if(dist<md){const f=(md-dist)/md,a=Math.atan2(dy,dx);p.vx-=Math.cos(a)*f*p.d*.35;p.vy-=Math.sin(a)*f*p.d*.35}}
+        p.vx+=(p.bx-p.x)*.018;p.vy+=(p.by-p.y)*.018;p.vx*=.91;p.vy*=.91;p.x+=p.vx;p.y+=p.vy;p.draw();
+        for(let j=i+1;j<particles.length;j++){const p2=particles[j],dx=p.x-p2.x,dy=p.y-p2.y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<85){const a=(1-dist/85)*.1;ctx.strokeStyle='rgba(0,255,204,'+a+')';ctx.lineWidth=.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.stroke()}}
+      }
+      animId=requestAnimationFrame(animP);
+    }
+    animP();
+
+    /* ===================================================
+       SCROLL REVEAL
+    =================================================== */
+    const obs = new IntersectionObserver(entries => { entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('vis'); }); }, {threshold:.08,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+    setTimeout(() => document.querySelectorAll('.rv').forEach(el => obs.observe(el)), 100);
+  </script>
+</body>
+</html>
